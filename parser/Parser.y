@@ -1,5 +1,5 @@
-{ 
-module Parser where 
+{
+module Parser where
 import Tokens
 }
 
@@ -14,16 +14,23 @@ import Tokens
     FILTER      { TokenFilter }
     WHERE       { TokenWhere }
     AND         { TokenAnd }
+    OR          { TokenOr }
     MAX         { TokenMax }
     INFER       { TokenInfer }
     PRINT       { TokenPrint }
+    SUBJECT     { TokenSubject }
+    PREDICATE   { TokenPredicate }
+    OBJECT      { TokenObject }
     URL         { TokenURL $$ }
+    STR         { TokenStr $$ }
     INT         { TokenInt $$ }
     VAR         { TokenVar $$ }
     EQUAL       { TokenEQUAL }
     GREATEREQ   { TokenGREATEREQUAL }
     L_Bracket   { TokenLeftBracket }
     R_Bracket   { TokenRightBracket }
+
+%left OR
 %left AND
 %%
 
@@ -45,22 +52,32 @@ Expression :: { Expr }
     | MAX VAR                       { Max $2 }
     | INFER VAR VAR                 { Infer $2 $3 }
 
+Field :: { Field }
+    : SUBJECT                       { FSubject }
+    | PREDICATE                     { FPredicate }
+    | OBJECT                        { FObject }
+
+Value :: { Value }
+    : URL                           { VURI $1 }
+    | INT                           { VInt $1 }
+    | STR                           { VStr $1 }
+
 Condition :: { Condition }
-    : URL GREATEREQ INT             { Ge $1 $3 }
-    | URL EQUAL URL                 { Eq $1 $3 }
+    : Field EQUAL Value             { Eq $1 $3 }
+    | Field GREATEREQ INT           { Ge $1 $3 }
     | Condition AND Condition       { And $1 $3 }
+    | Condition OR  Condition       { Or  $1 $3 }
     | L_Bracket Condition R_Bracket { $2 }
 
 {
 parseError :: [Token] -> a
-parseError [] = error "Unexpected input"
-parseError _ = error "Parse error"
+parseError []    = error "Unexpected end of input"
+parseError (t:_) = error ("Parse error near token: " ++ show t)
 
-type URL = String
 type Var = String
 
 data Statement
-  = Load String Var 
+  = Load String Var
   | Assign Var Expr
   | Print Var
   deriving Show
@@ -72,9 +89,22 @@ data Expr
   | Infer Var Var
   deriving Show
 
+data Field
+  = FSubject
+  | FPredicate
+  | FObject
+  deriving Show
+
+data Value
+  = VURI String
+  | VInt Int
+  | VStr String
+  deriving Show
+
 data Condition
-  = Ge URL Int
-  | Eq URL URL
+  = Eq  Field Value
+  | Ge  Field Int
   | And Condition Condition
+  | Or  Condition Condition
   deriving Show
 }
