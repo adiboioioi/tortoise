@@ -14,4 +14,4 @@ main = do
       let tokens = alexScanTokens content
       let ast    = parser tokens
       runProgram ast
-    _ -> putStrLn "Usage: stack exec -- rdf-query <file.rql>"
+    _ -> putStrLn "Usage: stack exec -- tortoise <file.rql>"
