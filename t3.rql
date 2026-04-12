@@ -1,0 +1,3 @@
+LOAD qux AS g
+result = FILTER g WHERE (PREDICATE = <http://example.org/ont/studiesAt> OR PREDICATE = <http://example.org/ont/worksFor>) AND OBJECT = <http://example.org/uos>
+PRINT result

@@ -1,6 +1,6 @@
-cabal-version:       2.2
+cabal-version:       2.4
 
-name:                rdf-query
+name:                tortoise
 version:             0.1.0.0
 -- synopsis:
 -- description:
@@ -15,13 +15,18 @@ build-type:          Simple
 extra-source-files:  README.md
                      CHANGELOG.md
 
-executable rdf-query
+executable tortoise
   hs-source-dirs:      src
   main-is:             Main.hs
   other-modules:       Triple
+                       GraphOps
+                       Evaluator
+                       Tokens
+                       Parser
   default-language:    Haskell2010
   build-depends:       base >= 4.7 && < 5,
-                       containers
+                       containers,
+                       array
   ghc-options:         -Wall
                        -Wcompat
                        -Widentities
