@@ -3,7 +3,8 @@ module GraphOps
     task2,
     task3,
     task4,
-    task5
+    task5,
+    printGraph
   ) where
 
 import qualified Data.Set as Set
@@ -53,3 +54,6 @@ task5 g1 g2 =
     , (y2, URI "http://www.w3.org/2000/01/rdf-schema#subClassOf", z) <- Set.toList g2
     , y == y2
     ]
+
+printGraph :: Graph -> IO ()
+printGraph g = mapM_ (putStrLn . renderTriple) (Set.toAscList g)
