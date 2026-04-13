@@ -88,4 +88,28 @@ loadTurtle "baz.ttl" = pure (Set.fromList
   , (URI "http://example.org/person/Grace",   URI "http://example.org/ont/hasAge",  StrLit "twenty-two")
   , (URI "http://example.org/person/Henry",   URI "http://example.org/ont/hasAge",  IntLit 20)
   ])
+
+loadTurtle "quux.ttl" = pure (Set.fromList
+  [ (URI "http://example.org/alice", URI "http://example.org/ont/price", IntLit 5)
+  , (URI "http://example.org/alice", URI "http://example.org/ont/price", IntLit 8)
+  , (URI "http://example.org/alice", URI "http://example.org/ont/price", IntLit 3)
+  , (URI "http://example.org/bob",   URI "http://example.org/ont/price", IntLit 10)
+  , (URI "http://example.org/bob",   URI "http://example.org/ont/price", IntLit 2)
+  , (URI "http://example.org/carol", URI "http://example.org/ont/price", IntLit 7)
+  , (URI "http://example.org/carol", URI "http://example.org/ont/name",  StrLit "Carol") -- non-price, should be ignored
+  ])
+
+loadTurtle "xyzzy.ttl" = pure (Set.fromList
+  [ (URI "http://example.org/rex",      URI "http://www.w3.org/1999/02/22-rdf-syntax-ns#type", URI "http://example.org/Dog")
+  , (URI "http://example.org/whiskers", URI "http://www.w3.org/1999/02/22-rdf-syntax-ns#type", URI "http://example.org/Cat")
+  , (URI "http://example.org/tweety",   URI "http://www.w3.org/1999/02/22-rdf-syntax-ns#type", URI "http://example.org/Bird")
+  ])
+
+loadTurtle "plugh.ttl" = pure (Set.fromList
+  [ (URI "http://example.org/Dog",  URI "http://www.w3.org/2000/01/rdf-schema#subClassOf", URI "http://example.org/Animal")
+  , (URI "http://example.org/Cat",  URI "http://www.w3.org/2000/01/rdf-schema#subClassOf", URI "http://example.org/Animal")
+  , (URI "http://example.org/Bird", URI "http://www.w3.org/2000/01/rdf-schema#subClassOf", URI "http://example.org/Animal")
+  ])
+
+
 loadTurtle _ = pure Set.empty

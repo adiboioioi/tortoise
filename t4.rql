@@ -1,0 +1,3 @@
+LOAD quux AS g
+result = MAX g
+PRINT result

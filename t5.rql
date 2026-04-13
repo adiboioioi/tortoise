@@ -1,0 +1,4 @@
+LOAD xyzzy AS g1
+LOAD plugh AS g2
+result = INFER g1 g2
+PRINT result
