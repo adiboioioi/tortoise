@@ -1,0 +1,3 @@
+LOAD baz AS g
+result = FILTER g WHERE PREDICATE = <http://example.org/ont/hasAge> AND OBJECT >= 21
+PRINT result

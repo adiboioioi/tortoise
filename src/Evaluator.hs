@@ -76,4 +76,16 @@ loadTurtle "qux.ttl" = pure (Set.fromList
   , (URI "http://example.org/bob",   URI "http://example.org/ont/worksFor",  URI "http://example.org/uos")
   , (URI "http://example.org/carol", URI "http://example.org/ont/worksFor",  URI "http://example.org/other")
   ])
+loadTurtle "baz.ttl" = pure (Set.fromList
+  [ (URI "http://example.org/person/Alice",   URI "http://example.org/ont/hasAge", IntLit 25)
+  , (URI "http://example.org/person/Bob",     URI "http://example.org/ont/hasAge", IntLit 19)
+  , (URI "http://example.org/person/Charlie", URI "http://example.org/ont/hasAge", IntLit 30)
+  , (URI "http://example.org/person/Diana",   URI "http://example.org/ont/hasAge", IntLit 21)
+  , (URI "http://example.org/person/Eve",     URI "http://example.org/ont/hasAge", IntLit 17)
+
+  -- irrelevant / edge cases
+  , (URI "http://example.org/person/Frank",   URI "http://example.org/ont/hasName", StrLit "Frank")
+  , (URI "http://example.org/person/Grace",   URI "http://example.org/ont/hasAge",  StrLit "twenty-two")
+  , (URI "http://example.org/person/Henry",   URI "http://example.org/ont/hasAge",  IntLit 20)
+  ])
 loadTurtle _ = pure Set.empty
