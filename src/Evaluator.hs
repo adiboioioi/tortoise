@@ -34,9 +34,9 @@ runStatement env (Print var) = do
 
 evalExpr :: Env -> Expr -> Graph
 evalExpr env expr = case expr of
-  Union v1 v2  -> task1 (look v1) (look v2)
-  Max   v      -> task4 (look v)
-  Infer v1 v2  -> task5 (look v1) (look v2)
+  Union v1 v2  -> unionGraphs (look v1) (look v2)
+  Max   v      -> maxPrice (look v)
+  Infer v1 v2  -> inferSubclass (look v1) (look v2)
   Filter v c   -> Set.filter (evalCondition c) (look v)
   where
     look v = Map.findWithDefault Set.empty v env
