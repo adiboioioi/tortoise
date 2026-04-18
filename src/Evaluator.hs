@@ -9,6 +9,7 @@ import Data.Map.Strict (Map)
 import Parser (Statement(..), Expr(..), Condition(..), Field(..), Value(..))
 import Triple
 import GraphOps
+import TurtleParser (parseTurtleFile)
 
 type Env = Map String Graph
 
@@ -61,55 +62,8 @@ valueTerm (VInt n) = IntLit (fromIntegral n)
 valueTerm (VStr s) = StrLit s
 
 loadTurtle :: FilePath -> IO Graph
-loadTurtle "foo.ttl" = pure (Set.fromList
-  [ (URI "http://example.org/alice", URI "http://example.org/ont/age",  IntLit 25)
-  , (URI "http://example.org/alice", URI "http://example.org/ont/city", StrLit "London")
-  , (URI "http://example.org/bob",   URI "http://example.org/ont/age",  IntLit 30)
-  ])
-loadTurtle "bar.ttl" = pure (Set.fromList
-  [ (URI "http://example.org/bob",   URI "http://example.org/ont/age",  IntLit 30)
-  , (URI "http://example.org/carol", URI "http://example.org/ont/age",  IntLit 19)
-  , (URI "http://example.org/carol", URI "http://example.org/ont/city", StrLit "Paris")
-  ])
-loadTurtle "qux.ttl" = pure (Set.fromList
-  [ (URI "http://example.org/alice", URI "http://example.org/ont/studiesAt", URI "http://example.org/uos")
-  , (URI "http://example.org/bob",   URI "http://example.org/ont/worksFor",  URI "http://example.org/uos")
-  , (URI "http://example.org/carol", URI "http://example.org/ont/worksFor",  URI "http://example.org/other")
-  ])
-loadTurtle "baz.ttl" = pure (Set.fromList
-  [ (URI "http://example.org/person/Alice",   URI "http://example.org/ont/hasAge", IntLit 25)
-  , (URI "http://example.org/person/Bob",     URI "http://example.org/ont/hasAge", IntLit 19)
-  , (URI "http://example.org/person/Charlie", URI "http://example.org/ont/hasAge", IntLit 30)
-  , (URI "http://example.org/person/Diana",   URI "http://example.org/ont/hasAge", IntLit 21)
-  , (URI "http://example.org/person/Eve",     URI "http://example.org/ont/hasAge", IntLit 17)
-
-  -- irrelevant / edge cases
-  , (URI "http://example.org/person/Frank",   URI "http://example.org/ont/hasName", StrLit "Frank")
-  , (URI "http://example.org/person/Grace",   URI "http://example.org/ont/hasAge",  StrLit "twenty-two")
-  , (URI "http://example.org/person/Henry",   URI "http://example.org/ont/hasAge",  IntLit 20)
-  ])
-
-loadTurtle "quux.ttl" = pure (Set.fromList
-  [ (URI "http://example.org/alice", URI "http://example.org/ont/price", IntLit 5)
-  , (URI "http://example.org/alice", URI "http://example.org/ont/price", IntLit 8)
-  , (URI "http://example.org/alice", URI "http://example.org/ont/price", IntLit 3)
-  , (URI "http://example.org/bob",   URI "http://example.org/ont/price", IntLit 10)
-  , (URI "http://example.org/bob",   URI "http://example.org/ont/price", IntLit 2)
-  , (URI "http://example.org/carol", URI "http://example.org/ont/price", IntLit 7)
-  , (URI "http://example.org/carol", URI "http://example.org/ont/name",  StrLit "Carol") -- non-price, should be ignored
-  ])
-
-loadTurtle "xyzzy.ttl" = pure (Set.fromList
-  [ (URI "http://example.org/rex",      URI "http://www.w3.org/1999/02/22-rdf-syntax-ns#type", URI "http://example.org/Dog")
-  , (URI "http://example.org/whiskers", URI "http://www.w3.org/1999/02/22-rdf-syntax-ns#type", URI "http://example.org/Cat")
-  , (URI "http://example.org/tweety",   URI "http://www.w3.org/1999/02/22-rdf-syntax-ns#type", URI "http://example.org/Bird")
-  ])
-
-loadTurtle "plugh.ttl" = pure (Set.fromList
-  [ (URI "http://example.org/Dog",  URI "http://www.w3.org/2000/01/rdf-schema#subClassOf", URI "http://example.org/Animal")
-  , (URI "http://example.org/Cat",  URI "http://www.w3.org/2000/01/rdf-schema#subClassOf", URI "http://example.org/Animal")
-  , (URI "http://example.org/Bird", URI "http://www.w3.org/2000/01/rdf-schema#subClassOf", URI "http://example.org/Animal")
-  ])
-
-
-loadTurtle _ = pure Set.empty
+loadTurtle fp = do
+  result <- parseTurtleFile fp
+  case result of
+    Left err    -> error ("Turtle parse error in " ++ fp ++ ":\n" ++ err)
+    Right graph -> pure graph
