@@ -1,0 +1,6 @@
+@prefix ex: <http://example.org/> .
+@prefix ont: <http://example.org/ont/> .
+
+ex:alice ont:age 25 .
+ex:alice ont:city "London" .
+ex:bob ont:age 30 .

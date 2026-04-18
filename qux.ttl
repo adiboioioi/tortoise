@@ -1,0 +1,6 @@
+@prefix ex: <http://example.org/> .
+@prefix ont: <http://example.org/ont/> .
+
+ex:alice ont:studiesAt ex:uos .
+ex:bob ont:worksFor ex:uos .
+ex:carol ont:worksFor ex:other .

@@ -1,0 +1,10 @@
+@prefix ex: <http://example.org/> .
+@prefix ont: <http://example.org/ont/> .
+
+ex:alice ont:price 5 .
+ex:alice ont:price 8 .
+ex:alice ont:price 3 .
+ex:bob ont:price 10 .
+ex:bob ont:price 2 .
+ex:carol ont:price 7 .
+ex:carol ont:name "Carol" .

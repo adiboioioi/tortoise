@@ -1,0 +1,11 @@
+@prefix ex: <http://example.org/person/> .
+@prefix ont: <http://example.org/ont/> .
+
+ex:Alice ont:hasAge 25 .
+ex:Bob ont:hasAge 19 .
+ex:Charlie ont:hasAge 30 .
+ex:Diana ont:hasAge 21 .
+ex:Eve ont:hasAge 17 .
+ex:Frank ont:hasName "Frank" .
+ex:Grace ont:hasAge "twenty-two" .
+ex:Henry ont:hasAge 20 .
