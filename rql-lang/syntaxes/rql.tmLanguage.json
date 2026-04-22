@@ -1,0 +1,49 @@
+{
+  "scopeName": "source.rql",
+  "name": "RQL",
+  "fileTypes": ["rql"],
+  "patterns": [
+    {
+      "name": "comment.line.double-dash.rql",
+      "match": "--.*$"
+    },
+    {
+      "name": "keyword.control.rql",
+      "match": "\\b(LOAD|AS|PRINT|WHERE|GROUPBY|USING)\\b"
+    },
+    {
+      "name": "keyword.operator.rql",
+      "match": "\\b(UNION|INTERSECT|DIFFERENCE|FILTER|MAX|INFER)\\b"
+    },
+    {
+      "name": "keyword.operator.logical.rql",
+      "match": "\\b(AND|OR|NOT)\\b"
+    },
+    {
+      "name": "keyword.operator.comparison.rql",
+      "match": "\\b(GT|LT|LTE|NEQ)\\b|>=|="
+    },
+    {
+      "name": "keyword.other.field.rql",
+      "match": "\\b(SUBJECT|PREDICATE|OBJECT)\\b"
+    },
+    {
+      "name": "string.quoted.double.rql",
+      "begin": "\"",
+      "end": "\""
+    },
+    {
+      "name": "string.uri.rql",
+      "begin": "<",
+      "end": ">"
+    },
+    {
+      "name": "constant.numeric.rql",
+      "match": "\\b[0-9]+\\b"
+    },
+    {
+      "name": "variable.other.rql",
+      "match": "\\b[a-z][a-zA-Z0-9_]*\\b"
+    }
+  ]
+}
