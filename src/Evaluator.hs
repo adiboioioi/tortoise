@@ -10,11 +10,16 @@ import Parser (Statement(..), Expr(..), Condition(..), Field(..), Value(..))
 import Triple
 import GraphOps
 import TurtleParser (parseTurtleFile)
+import System.Directory (doesFileExist)
+import Data.List (foldl')
 
 type Env = Map String Graph
 
 runProgram :: [Statement] -> IO ()
-runProgram = go Map.empty
+runProgram stmts =
+  case checkVariables stmts of
+    Left err -> putStrLn ("Error: " ++ err)
+    Right () -> go Map.empty stmts
   where
     go _   []     = pure ()
     go env (s:ss) = do
@@ -78,7 +83,42 @@ valueTerm (VStr s) = StrLit s
 
 loadTurtle :: FilePath -> IO Graph
 loadTurtle fp = do
-  result <- parseTurtleFile fp
-  case result of
-    Left err    -> error ("Turtle parse error in " ++ fp ++ ":\n" ++ err)
-    Right graph -> pure graph
+  exists <- doesFileExist fp
+  if not exists
+    then error ("File not found: " ++ fp)
+    else do
+      result <- parseTurtleFile fp
+      case result of
+        Left err    -> error err
+        Right graph -> pure graph
+
+checkVariables :: [Statement] -> Either String ()
+checkVariables stmts = go [] stmts
+  where
+    go _ [] = Right ()
+    go defined (s:ss) = case s of
+      Load _ var    -> go (var : defined) ss
+      Assign var expr ->
+        case checkExprVars defined expr of
+          Left err -> Left err
+          Right () -> go (var : defined) ss
+      Print var ->
+        if var `elem` defined
+          then go defined ss
+          else Left ("Variable '" ++ var ++ "' used in PRINT but never defined")
+
+checkExprVars :: [String] -> Expr -> Either String ()
+checkExprVars defined expr = case expr of
+  Union v1 v2      -> checkVar v1 >> checkVar v2
+  Intersect v1 v2  -> checkVar v1 >> checkVar v2
+  Difference v1 v2 -> checkVar v1 >> checkVar v2
+  Filter v _       -> checkVar v
+  Max v            -> checkVar v
+  MaxWhere v _ _   -> checkVar v
+  Infer v1 v2      -> checkVar v1 >> checkVar v2
+  InferUsing v1 v2 _ _ -> checkVar v1 >> checkVar v2
+  where
+    checkVar v =
+      if v `elem` defined
+        then Right ()
+        else Left ("Variable '" ++ v ++ "' used but never defined")

@@ -89,9 +89,45 @@ Condition :: { Condition }
     | L_Bracket Condition R_Bracket { $2 }
 
 {
+
 parseError :: [Token] -> a
-parseError []    = error "Unexpected end of input"
-parseError (t:_) = error ("Parse error near token: " ++ show t)
+parseError [] = error "Parse error: unexpected end of input"
+parseError ts = error ("Parse error near: " ++ showTokens (take 3 ts))
+
+showTokens :: [Token] -> String
+showTokens = unwords . map showToken
+
+showToken :: Token -> String
+showToken TokenLoad = "LOAD"
+showToken TokenAs = "AS"
+showToken TokenUnion = "UNION"
+showToken TokenIntersect = "INTERSECT"
+showToken TokenDifference = "DIFFERENCE"
+showToken TokenFilter = "FILTER"
+showToken TokenWhere = "WHERE"
+showToken TokenAnd = "AND"
+showToken TokenOr = "OR"
+showToken TokenNot = "NOT"
+showToken TokenMax = "MAX"
+showToken TokenGroupBy = "GROUPBY"
+showToken TokenInfer = "INFER"
+showToken TokenUsing = "USING"
+showToken TokenPrint = "PRINT"
+showToken TokenSubject = "SUBJECT"
+showToken TokenPredicate = "PREDICATE"
+showToken TokenObject = "OBJECT"
+showToken (TokenURL u) = "<" ++ u ++ ">"
+showToken (TokenStr s) = "\"" ++ s ++ "\""
+showToken (TokenInt n) = show n
+showToken (TokenVar v) = v
+showToken TokenEQUAL = "="
+showToken TokenGREATEREQUAL = ">="
+showToken TokenLeftBracket = "("
+showToken TokenRightBracket = ")"
+showToken TokenLESS = "LT"
+showToken TokenLESSEQ = "LTE"
+showToken TokenGREATER = "GT"
+showToken TokenNOTEQ = "NEQ"
 
 type Var = String
 
