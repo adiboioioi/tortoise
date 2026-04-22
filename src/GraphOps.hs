@@ -2,7 +2,7 @@ module GraphOps
   ( unionGraphs
   , intersectGraphs
   , differenceGraphs
-  , maxPrice
+  , maxValue
   , maxByCondition
   , inferSubclass
   , inferUsingPredicates
@@ -17,32 +17,33 @@ import Triple
 unionGraphs :: Graph -> Graph -> Graph
 unionGraphs = Set.union
 
-maxPrice :: Graph -> Graph
-maxPrice g =
+maxValue :: Graph -> Graph
+maxValue g =
   Set.fromList
-    [ maximumBy (comparing third) xs
-    | s <- subjects
-    , let xs = filter (\(s',p,_) ->
-                s' == s &&
-                p == URI "http://example.org/ont/price") triples
-    , not (null xs)
+    [ maximumBy (comparing third) group
+    | (s, p) <- Set.toList subjectPredicatePairs
+    , let group = [ t | t@(s', p', o) <- triples, s' == s, p' == p, isIntLit o ]
+    , not (null group)
     ]
   where
     triples = Set.toList g
-
-    subjects =
-      Set.toList (Set.fromList [ s | (s,_,_) <- triples ])
-
-    third (_,_,c) = c
+    subjectPredicatePairs = Set.fromList [ (s, p) | (s, p, _) <- triples ]
+    third (_, _, o) = o
+    isIntLit (IntLit _) = True
+    isIntLit _          = False
 
 inferSubclass :: Graph -> Graph -> Graph
 inferSubclass g1 g2 =
   Set.fromList
-    [ (x, URI "http://www.w3.org/1999/02/22-rdf-syntax-ns#type", z)
-    | (x, URI "http://www.w3.org/1999/02/22-rdf-syntax-ns#type", y) <- Set.toList g1
-    , (y2, URI "http://www.w3.org/2000/01/rdf-schema#subClassOf", z) <- Set.toList g2
-    , y == y2
+    [ (x, p1, z)
+    | (x, p1, y)   <- Set.toList g1
+    , (y', _, z) <- Set.toList g2
+    , y == y'
+    , isResource x && isResource y && isResource z
     ]
+  where
+    isResource (URI _) = True
+    isResource _       = False
 
 intersectGraphs :: Graph -> Graph -> Graph
 intersectGraphs = Set.intersection

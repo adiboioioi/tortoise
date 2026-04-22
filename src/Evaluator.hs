@@ -43,7 +43,7 @@ evalExpr env expr = case expr of
   Union v1 v2       -> unionGraphs (look v1) (look v2)
   Intersect v1 v2   -> intersectGraphs (look v1) (look v2)
   Difference v1 v2  -> differenceGraphs (look v1) (look v2)
-  Max v              -> maxPrice (look v)
+  Max v              -> maxValue (look v)
   MaxWhere v c f     -> maxByCondition (evalCondition c) (fieldTerm f) (look v)
   Infer v1 v2        -> inferSubclass (look v1) (look v2)
   InferUsing v1 v2 p1 p2 -> inferUsingPredicates (URI p1) (URI p2) (look v1) (look v2)
