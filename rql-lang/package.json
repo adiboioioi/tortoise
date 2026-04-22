@@ -1,0 +1,21 @@
+{
+  "name": "rql-language",
+  "displayName": "RQL Language Support",
+  "description": "Syntax highlighting for the RQL query language",
+  "version": "0.1.0",
+  "engines": { "vscode": "^1.60.0" },
+  "categories": ["Programming Languages"],
+  "contributes": {
+    "languages": [{
+      "id": "rql",
+      "aliases": ["RQL"],
+      "extensions": [".rql"],
+      "configuration": "./language-configuration.json"
+    }],
+    "grammars": [{
+      "language": "rql",
+      "scopeName": "source.rql",
+      "path": "./syntaxes/rql.tmLanguage.json"
+    }]
+  }
+}

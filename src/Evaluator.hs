@@ -10,11 +10,16 @@ import Parser (Statement(..), Expr(..), Condition(..), Field(..), Value(..))
 import Triple
 import GraphOps
 import TurtleParser (parseTurtleFile)
+import System.Directory (doesFileExist)
+import Data.List (foldl')
 
 type Env = Map String Graph
 
 runProgram :: [Statement] -> IO ()
-runProgram = go Map.empty
+runProgram stmts =
+  case checkVariables stmts of
+    Left err -> putStrLn ("Error: " ++ err)
+    Right () -> go Map.empty stmts
   where
     go _   []     = pure ()
     go env (s:ss) = do
@@ -35,19 +40,34 @@ runStatement env (Print var) = do
 
 evalExpr :: Env -> Expr -> Graph
 evalExpr env expr = case expr of
-  Union v1 v2  -> unionGraphs (look v1) (look v2)
-  Max   v      -> maxPrice (look v)
-  Infer v1 v2  -> inferSubclass (look v1) (look v2)
-  Filter v c   -> Set.filter (evalCondition c) (look v)
+  Union v1 v2       -> unionGraphs (look v1) (look v2)
+  Intersect v1 v2   -> intersectGraphs (look v1) (look v2)
+  Difference v1 v2  -> differenceGraphs (look v1) (look v2)
+  Max v              -> maxPrice (look v)
+  MaxWhere v c f     -> maxByCondition (evalCondition c) (fieldTerm f) (look v)
+  Infer v1 v2        -> inferSubclass (look v1) (look v2)
+  InferUsing v1 v2 p1 p2 -> inferUsingPredicates (URI p1) (URI p2) (look v1) (look v2)
+  Filter v c         -> Set.filter (evalCondition c) (look v)
   where
     look v = Map.findWithDefault Set.empty v env
 
 evalCondition :: Condition -> Triple -> Bool
 evalCondition cond triple = case cond of
   Eq  f v      -> fieldTerm f triple == valueTerm v
+  Neq f v      -> fieldTerm f triple /= valueTerm v
   Ge  f n      -> case fieldTerm f triple of
                     IntLit m -> m >= fromIntegral n
                     _        -> False
+  Gt  f n      -> case fieldTerm f triple of
+                    IntLit m -> m > fromIntegral n
+                    _        -> False
+  Le  f n      -> case fieldTerm f triple of
+                    IntLit m -> m <= fromIntegral n
+                    _        -> False
+  Lt  f n      -> case fieldTerm f triple of
+                    IntLit m -> m < fromIntegral n
+                    _        -> False
+  Not c        -> not (evalCondition c triple)
   And c1 c2    -> evalCondition c1 triple && evalCondition c2 triple
   Or  c1 c2    -> evalCondition c1 triple || evalCondition c2 triple
 
@@ -63,7 +83,42 @@ valueTerm (VStr s) = StrLit s
 
 loadTurtle :: FilePath -> IO Graph
 loadTurtle fp = do
-  result <- parseTurtleFile fp
-  case result of
-    Left err    -> error ("Turtle parse error in " ++ fp ++ ":\n" ++ err)
-    Right graph -> pure graph
+  exists <- doesFileExist fp
+  if not exists
+    then error ("File not found: " ++ fp)
+    else do
+      result <- parseTurtleFile fp
+      case result of
+        Left err    -> error err
+        Right graph -> pure graph
+
+checkVariables :: [Statement] -> Either String ()
+checkVariables stmts = go [] stmts
+  where
+    go _ [] = Right ()
+    go defined (s:ss) = case s of
+      Load _ var    -> go (var : defined) ss
+      Assign var expr ->
+        case checkExprVars defined expr of
+          Left err -> Left err
+          Right () -> go (var : defined) ss
+      Print var ->
+        if var `elem` defined
+          then go defined ss
+          else Left ("Variable '" ++ var ++ "' used in PRINT but never defined")
+
+checkExprVars :: [String] -> Expr -> Either String ()
+checkExprVars defined expr = case expr of
+  Union v1 v2      -> checkVar v1 >> checkVar v2
+  Intersect v1 v2  -> checkVar v1 >> checkVar v2
+  Difference v1 v2 -> checkVar v1 >> checkVar v2
+  Filter v _       -> checkVar v
+  Max v            -> checkVar v
+  MaxWhere v _ _   -> checkVar v
+  Infer v1 v2      -> checkVar v1 >> checkVar v2
+  InferUsing v1 v2 _ _ -> checkVar v1 >> checkVar v2
+  where
+    checkVar v =
+      if v `elem` defined
+        then Right ()
+        else Left ("Variable '" ++ v ++ "' used but never defined")
