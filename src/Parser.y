@@ -29,9 +29,19 @@ import Tokens
     GREATEREQ   { TokenGREATEREQUAL }
     L_Bracket   { TokenLeftBracket }
     R_Bracket   { TokenRightBracket }
+    INTERSECT   { TokenIntersect }
+    DIFFERENCE  { TokenDifference }
+    NOT         { TokenNot }
+    GROUPBY     { TokenGroupBy }
+    USING       { TokenUsing }
+    LESS        { TokenLESS }
+    LESSEQ      { TokenLESSEQ }
+    GREATER     { TokenGREATER }
+    NOTEQ       { TokenNOTEQ }
 
 %left OR
 %left AND
+%right NOT
 %%
 
 Program :: { [Statement] }
@@ -47,10 +57,14 @@ Statement :: { Statement }
     | PRINT VAR                     { Print $2 }
 
 Expression :: { Expr }
-    : UNION VAR VAR                 { Union $2 $3 }
-    | FILTER VAR WHERE Condition    { Filter $2 $4 }
-    | MAX VAR                       { Max $2 }
-    | INFER VAR VAR                 { Infer $2 $3 }
+    : UNION VAR VAR                         { Union $2 $3 }
+    | INTERSECT VAR VAR                     { Intersect $2 $3 }
+    | DIFFERENCE VAR VAR                    { Difference $2 $3 }
+    | FILTER VAR WHERE Condition            { Filter $2 $4 }
+    | MAX VAR                               { Max $2 }
+    | MAX VAR WHERE Condition GROUPBY Field { MaxWhere $2 $4 $6 }
+    | INFER VAR VAR                         { Infer $2 $3 }
+    | INFER VAR VAR USING URL URL           { InferUsing $2 $3 $5 $6 }
 
 Field :: { Field }
     : SUBJECT                       { FSubject }
@@ -65,6 +79,11 @@ Value :: { Value }
 Condition :: { Condition }
     : Field EQUAL Value             { Eq $1 $3 }
     | Field GREATEREQ INT           { Ge $1 $3 }
+    | Field GREATER INT             { Gt $1 $3 }
+    | Field LESSEQ INT              { Le $1 $3 }
+    | Field LESS INT                { Lt $1 $3 }
+    | Field NOTEQ Value             { Neq $1 $3 }
+    | NOT Condition                 { Not $2 }
     | Condition AND Condition       { And $1 $3 }
     | Condition OR  Condition       { Or  $1 $3 }
     | L_Bracket Condition R_Bracket { $2 }
@@ -84,9 +103,13 @@ data Statement
 
 data Expr
   = Union Var Var
+  | Intersect Var Var
+  | Difference Var Var
   | Filter Var Condition
   | Max Var
+  | MaxWhere Var Condition Field
   | Infer Var Var
+  | InferUsing Var Var String String
   deriving Show
 
 data Field
@@ -104,6 +127,11 @@ data Value
 data Condition
   = Eq  Field Value
   | Ge  Field Int
+  | Gt  Field Int
+  | Le  Field Int
+  | Lt  Field Int
+  | Neq Field Value
+  | Not Condition
   | And Condition Condition
   | Or  Condition Condition
   deriving Show

@@ -1,0 +1,3 @@
+LOAD baz AS g
+result = FILTER g WHERE NOT PREDICATE = <http://example.org/ont/hasAge>
+PRINT result

@@ -35,19 +35,34 @@ runStatement env (Print var) = do
 
 evalExpr :: Env -> Expr -> Graph
 evalExpr env expr = case expr of
-  Union v1 v2  -> unionGraphs (look v1) (look v2)
-  Max   v      -> maxPrice (look v)
-  Infer v1 v2  -> inferSubclass (look v1) (look v2)
-  Filter v c   -> Set.filter (evalCondition c) (look v)
+  Union v1 v2       -> unionGraphs (look v1) (look v2)
+  Intersect v1 v2   -> intersectGraphs (look v1) (look v2)
+  Difference v1 v2  -> differenceGraphs (look v1) (look v2)
+  Max v              -> maxPrice (look v)
+  MaxWhere v c f     -> maxByCondition (evalCondition c) (fieldTerm f) (look v)
+  Infer v1 v2        -> inferSubclass (look v1) (look v2)
+  InferUsing v1 v2 p1 p2 -> inferUsingPredicates (URI p1) (URI p2) (look v1) (look v2)
+  Filter v c         -> Set.filter (evalCondition c) (look v)
   where
     look v = Map.findWithDefault Set.empty v env
 
 evalCondition :: Condition -> Triple -> Bool
 evalCondition cond triple = case cond of
   Eq  f v      -> fieldTerm f triple == valueTerm v
+  Neq f v      -> fieldTerm f triple /= valueTerm v
   Ge  f n      -> case fieldTerm f triple of
                     IntLit m -> m >= fromIntegral n
                     _        -> False
+  Gt  f n      -> case fieldTerm f triple of
+                    IntLit m -> m > fromIntegral n
+                    _        -> False
+  Le  f n      -> case fieldTerm f triple of
+                    IntLit m -> m <= fromIntegral n
+                    _        -> False
+  Lt  f n      -> case fieldTerm f triple of
+                    IntLit m -> m < fromIntegral n
+                    _        -> False
+  Not c        -> not (evalCondition c triple)
   And c1 c2    -> evalCondition c1 triple && evalCondition c2 triple
   Or  c1 c2    -> evalCondition c1 triple || evalCondition c2 triple
 

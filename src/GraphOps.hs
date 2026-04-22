@@ -1,8 +1,12 @@
 module GraphOps
-  ( unionGraphs,
-    maxPrice,
-    inferSubclass,
-    printGraph
+  ( unionGraphs
+  , intersectGraphs
+  , differenceGraphs
+  , maxPrice
+  , maxByCondition
+  , inferSubclass
+  , inferUsingPredicates
+  , printGraph
   ) where
 
 import qualified Data.Set as Set
@@ -37,6 +41,36 @@ inferSubclass g1 g2 =
     [ (x, URI "http://www.w3.org/1999/02/22-rdf-syntax-ns#type", z)
     | (x, URI "http://www.w3.org/1999/02/22-rdf-syntax-ns#type", y) <- Set.toList g1
     , (y2, URI "http://www.w3.org/2000/01/rdf-schema#subClassOf", z) <- Set.toList g2
+    , y == y2
+    ]
+
+intersectGraphs :: Graph -> Graph -> Graph
+intersectGraphs = Set.intersection
+
+differenceGraphs :: Graph -> Graph -> Graph
+differenceGraphs = Set.difference
+
+maxByCondition :: (Triple -> Bool) -> (Triple -> Term) -> Graph -> Graph
+maxByCondition cond keyFn g =
+  Set.fromList
+    [ maximumBy (comparing third) xs
+    | k <- keys
+    , let xs = filter (\t -> cond t && keyFn t == k) triples
+    , not (null xs)
+    ]
+  where
+    triples = Set.toList g
+    keys    = Set.toList (Set.fromList [ keyFn t | t <- triples, cond t ])
+    third (_, _, c) = c
+
+inferUsingPredicates :: Term -> Term -> Graph -> Graph -> Graph
+inferUsingPredicates pred1 pred2 g1 g2 =
+  Set.fromList
+    [ (x, pred1, z)
+    | (x, p1, y)  <- Set.toList g1
+    , (y2, p2, z) <- Set.toList g2
+    , p1 == pred1
+    , p2 == pred2
     , y == y2
     ]
 

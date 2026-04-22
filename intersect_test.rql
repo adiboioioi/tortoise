@@ -1,0 +1,4 @@
+LOAD foo AS g1
+LOAD bar AS g2
+result = INTERSECT g1 g2
+PRINT result
