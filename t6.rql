@@ -1,0 +1,6 @@
+LOAD foo AS f
+LOAD bar AS b
+LOAD baz AS z
+u = UNION f b
+result = DIFFERENCE u z
+PRINT result

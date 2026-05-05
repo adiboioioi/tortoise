@@ -1,6 +1,31 @@
 @prefix ex: <http://example.org/> .
-@prefix ont: <http://example.org/ont/> .
+@prefix ont: <http://ont.example.org/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix dc10: <http://purl.org/dc/elements/1.0/> .
+@prefix dc11: <http://purl.org/dc/elements/1.1/> .
 
-ex:alice ont:age 25 .
-ex:alice ont:city "London" .
-ex:bob ont:age 30 .
+# Task 6 Data
+ex:alice <http://example.org/ont/age> 25 .
+ex:alice <http://example.org/ont/city> "London" .
+ex:bob <http://example.org/ont/age> 30 .
+
+# Task 7 Data
+ex:jane <http://example.org/ont/livesIn> "Southampton" .
+ex:alice ont:hasName "Alice" .
+ex:bob <http://example.org/ont/likes> "Fred" .
+ex:jane ont:hasName "Fred" .
+
+# Task 8 Data
+ex:alice rdf:type foaf:Person .
+ex:alice foaf:knows ex:nmg .
+ex:bob rdf:type foaf:Person .
+
+# Task 9 Data
+ex:EntityA owl:sameAs ex:EntityB .
+ex:EntityB owl:sameAs ex:EntityC .
+
+# Task 10 Data
+ex:book1 dc10:creator ex:author1 .
+ex:book2 dc11:creator ex:author2 .

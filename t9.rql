@@ -1,0 +1,4 @@
+LOAD foo AS f
+same = FILTER f WHERE PREDICATE = <http://www.w3.org/2002/07/owl#sameAs>
+result = INFER same same USING <http://www.w3.org/2002/07/owl#sameAs> <http://www.w3.org/2002/07/owl#sameAs>
+PRINT result

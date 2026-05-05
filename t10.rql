@@ -1,0 +1,3 @@
+LOAD foo AS f
+result = FILTER f WHERE PREDICATE = <http://purl.org/dc/elements/1.0/creator> OR PREDICATE = <http://purl.org/dc/elements/1.1/creator>
+PRINT result

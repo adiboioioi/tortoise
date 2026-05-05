@@ -1,0 +1,3 @@
+LOAD foo AS f
+result = FILTER f WHERE ((SUBJECT = <http://example.org/jane> AND NOT PREDICATE = <http://ont.example.org/hasName> AND NOT (OBJECT = "Fred" OR OBJECT = "Sally")) OR (PREDICATE = <http://ont.example.org/hasName> AND NOT SUBJECT = <http://example.org/jane> AND NOT (OBJECT = "Fred" OR OBJECT = "Sally")) OR ((OBJECT = "Fred" OR OBJECT = "Sally") AND NOT SUBJECT = <http://example.org/jane> AND NOT PREDICATE = <http://ont.example.org/hasName>))
+PRINT result
