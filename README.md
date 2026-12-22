@@ -1,68 +1,62 @@
 # Tortoise
 
-A Haskell interpreter for a small query language that reads RDF graphs from Turtle files, combines and filters them, and prints results as N-Triples.
+Tortoise is a Haskell command-line interpreter for querying RDF graphs stored in Turtle files. Its query language, RQL, supports graph set operations, filters, aggregation, and inference by joining triples.
 
-Tortoise was built by Group 10 for the University of Southampton's Programming Language Concepts coursework. This copy preserves the team’s original commit history. [Original GitLab repository](https://git.soton.ac.uk/plc-group10/group10-plc).
+Group 10 built Tortoise for the University of Southampton’s Programming Language Concepts coursework. This GitHub copy preserves the team’s original commits. [Original GitLab repository](https://git.soton.ac.uk/plc-group10/group10-plc)
 
-## Build and run
+## Quick start
 
-From the repository root, use [Stack](https://docs.haskellstack.org/) to build the interpreter and run the included union example.
+Install [Haskell Stack](https://docs.haskellstack.org/) and run these commands from your terminal.
 
 ```sh
+git clone https://github.com/adiboioioi/tortoise.git
+cd tortoise
 stack build
-stack exec -- tortoise t1.rql
+stack exec -- tortoise t8.rql
 ```
 
-The interpreter looks for the program’s `.ttl` files in the current working directory.
+[`t8.rql`](t8.rql) loads [`foo.ttl`](foo.ttl), keeps triples that identify a person, and prints the result.
+
+```text
+LOAD foo AS f
+result = FILTER f WHERE PREDICATE = <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> AND OBJECT = <http://xmlns.com/foaf/0.1/Person>
+PRINT result
+```
+
+```text
+<http://example.org/alice> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://xmlns.com/foaf/0.1/Person> .
+<http://example.org/bob> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://xmlns.com/foaf/0.1/Person> .
+```
+
+`LOAD` takes a file name without the `.ttl` extension and resolves it from the current working directory. `PRINT` emits one triple per line in a stable order. The interpreter expands Turtle prefixes and removes duplicate triples. Its output uses an N-Triples-style format with bare integer values.
+
+## RQL reference
+
+Use `LOAD <name> AS <graph>` to read a Turtle file, `<graph> = <expression>` to store a result, and `PRINT <graph>` to display it. Comments start with `--`.
+
+| Expression | Result |
+| --- | --- |
+| `UNION a b` | Triples in either graph. |
+| `INTERSECT a b` | Triples shared by both graphs. |
+| `DIFFERENCE a b` | Triples in `a` that are absent from `b`. |
+| `FILTER a WHERE condition` | Triples that match the condition. |
+| `MAX a` | The triple with the largest integer object for each subject and predicate pair. |
+| `MAX a WHERE condition GROUPBY field` | The triple with the largest object in each group after filtering. |
+| `INFER a b` | Join URI triples where an object in `a` matches a subject in `b`. The result uses the subject and predicate from `a` and the object from `b`. |
+| `INFER a b USING <p1> <p2>` | Join triples with predicate `p1` in `a` and predicate `p2` in `b`. The result keeps `p1`. |
+
+Conditions use `SUBJECT`, `PREDICATE`, or `OBJECT`. Use `=` and `NEQ` to compare URIs, strings, or integers. Use `GT`, `>=`, `LT`, and `LTE` for integer comparisons. Combine conditions with `NOT`, `AND`, and `OR`, and use parentheses to group them.
+
+More examples include [union and difference](t6.rql), [compound filters](t7.rql), and [inference with `owl:sameAs`](t9.rql).
 
 ## Adrian’s contributions
 
-Chi Yin Ning (Adrian) authored 18 commits in the original history, including one merge commit.
+Chi Yin Ning (Adrian) authored [18 commits in the original project](https://github.com/adiboioioi/tortoise/commits/0b4b2348afff4d619387aadaed4d8c96c229ab21/?author=adiboioioi), including one merge.
 
-- Wrote the initial Alex lexer and Happy grammar, including the AST and parser actions, and wired them into a command-line prototype. [Lexer](https://github.com/adiboioioi/tortoise/commit/7e92f4d) · [Grammar](https://github.com/adiboioioi/tortoise/commit/5889033) · [CLI](https://github.com/adiboioioi/tortoise/commit/73a80b7)
-- Generalized `MAX` and `INFER`. `MAX` selects the largest integer object per subject and predicate. `INFER` joins URI triples on a shared resource. [Graph operations](https://github.com/adiboioioi/tortoise/commit/3293a76)
-- Wrote the RQL examples for tasks 6–10 and updated their Turtle fixtures. [Example queries](https://github.com/adiboioioi/tortoise/commit/0b4b234)
+- Wrote the first Alex lexer and Happy grammar, defined the parser’s syntax tree, and connected both to a command-line prototype. [Lexer](https://github.com/adiboioioi/tortoise/commit/7e92f4dcaeeefa10a7d1ca35f34c0f78d82afcb2) · [Grammar](https://github.com/adiboioioi/tortoise/commit/588903391ca80f2d2c85839ba83c7db998144218) · [CLI](https://github.com/adiboioioi/tortoise/commit/73a80b714d24e66dfffd18752e2713947a6d84a7)
+- Generalized `MAX` to work across predicates and `INFER` to join triples through a shared URI. [Graph operations](https://github.com/adiboioioi/tortoise/commit/3293a76290db58b082638d26bc96e9999dcd3862)
+- Wrote five RQL queries for tasks 6–10 and updated their Turtle fixtures. [Example queries](https://github.com/adiboioioi/tortoise/commit/0b4b2348afff4d619387aadaed4d8c96c229ab21)
 
-## Language Overview
+## License
 
-Programs are a sequence of statements, one per line. Comments start with `--`.
-
-### Statements
-
-- `LOAD <filename> AS <var>` — load a Turtle file into a variable
-- `<var> = <expression>` — assign the result of an expression to a variable
-- `PRINT <var>` — output a graph in canonical N-Triples format
-
-### Expressions
-
-- `UNION <var> <var>` — combine two graphs, removing duplicates
-- `INTERSECT <var> <var>` — triples present in both graphs
-- `DIFFERENCE <var> <var>` — triples in the first graph but not the second
-- `FILTER <var> WHERE <condition>` — keep triples matching a condition
-- `MAX <var>` — keep the triple with the largest integer object for each subject and predicate
-- `MAX <var> WHERE <condition> GROUPBY <field>` — generalised aggregation
-- `INFER <var> <var>` — join two URI triples where the first object matches the second subject, keeping the first predicate
-- `INFER <var> <var> USING <predicate1> <predicate2>` — generalised inference with custom predicates
-
-### Conditions
-
-Conditions reference parts of a triple using `SUBJECT`, `PREDICATE`, or `OBJECT`:
-
-- `PREDICATE = <http://example.org/ont/hasAge>` — field equals a URI
-- `OBJECT >= 21` — field greater than or equal to an integer
-- `OBJECT GT 10` — field greater than an integer
-- `OBJECT LT 5` — field less than an integer
-- `OBJECT LTE 100` — field less than or equal to an integer
-- `SUBJECT NEQ <http://example.org/alice>` — field not equal to a value
-- `<condition> AND <condition>` — both must hold
-- `<condition> OR <condition>` — either must hold
-- `NOT <condition>` — negation
-- `(<condition>)` — grouping for precedence
-
-## Output Format
-
-All output is in canonical N-Triples: one triple per line, fully expanded URIs, sorted lexicographically with delimiters included, duplicates removed.
-
-## Language Design
-
-The syntax was loosely inspired by SPARQL's SELECT/WHERE structure, adapted for a simpler RDF query context.
+See [LICENSE](LICENSE).
