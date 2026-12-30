@@ -1,4 +1,19 @@
+<div align="center">
+
 # Tortoise
+
+**A Haskell command-line interpreter for querying RDF graphs stored in Turtle files.**
+
+[![Quick Start](https://img.shields.io/badge/Quick_Start-Try_Tortoise-0A6B5C?style=for-the-badge&logo=haskell&logoColor=white)](#quick-start)
+![Haskell](https://img.shields.io/badge/Language-Haskell-141A16?style=for-the-badge&logo=haskell&logoColor=white)
+![RQL](https://img.shields.io/badge/Query_Language-RQL-0A6B5C?style=for-the-badge)
+![License BSD-3](https://img.shields.io/badge/License-BSD--3-24292F?style=for-the-badge)
+
+**[Quick start](#quick-start)** · [RQL reference](#rql-reference)
+
+*Group 10 coursework project for University of Southampton Programming Language Concepts.*
+
+</div>
 
 Tortoise is a Haskell command-line interpreter for querying RDF graphs stored in Turtle files. Its query language, RQL, supports graph set operations, filters, aggregation, and inference by joining triples.
 
